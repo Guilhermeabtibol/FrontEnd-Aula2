@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulário de Cadastro - Validação de Senha</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #000000 0%, #ff0000 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h2 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #000000;
+            box-shadow: 0 0 0 3px rgb(255, 0, 0);
+        }
+
+        .password-container {
+            position: relative;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #666;
+            font-size: 14px;
+            user-select: none;
+        }
+
+        .password-strength {
+            margin-top: 8px;
+        }
+
+        .strength-bar {
+            height: 4px;
+            background: #e0e0e0;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .strength-fill {
+            height: 100%;
+            width: 0%;
+            transition: all 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .strength-text {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .requirements {
+            margin-top: 12px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .requirements p {
+            font-size: 12px;
+            margin-bottom: 5px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .requirement-item {
+            font-size: 11px;
+            margin: 5px 0;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .requirement-item.valid {
+            color: #4caf50;
+        }
+
+        .requirement-item.invalid {
+            color: #f44336;
+        }
+
+        .requirement-item i {
+            font-style: normal;
+            font-weight: bold;
+        }
+
+        .btn-cadastrar {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .btn-cadastrar:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-cadastrar:active {
+            transform: translateY(0);
+        }
+
+        .message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 14px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .usuarios-cadastrados {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .usuarios-cadastrados h3 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .lista-usuarios {
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .usuario-item {
+            background: #f8f9fa;
+            padding: 8px;
+            margin-bottom: 5px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>Cadastro</h2>
+            <p>Crie sua conta preenchendo os dados abaixo</p>
+        </div>
+
+        <form id="cadastroForm">
+            <div class="form-group">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" name="email" placeholder="Digite seu e-mail" required>
+            </div>
+
+            <div class="form-group">
+                <label for="senha">Senha</label>
+                <div class="password-container">
+                    <input type="password" id="senha" name="senha" placeholder="Digite sua senha" required>
+                    <span class="toggle-password" onclick="togglePassword()">👁️</span>
+                </div>
+                
+                <div class="password-strength">
+                    <div class="strength-bar">
+                        <div class="strength-fill" id="strengthFill"></div>
+                    </div>
+                    <div class="strength-text" id="strengthText">Força da senha: </div>
+                </div>
+
+                <div class="requirements">
+                    <p>Requisitos da senha:</p>
+                    <div class="requirement-item" id="reqLength">
+                        <i>❌</i> Mínimo de 6 caracteres
+                    </div>
+                    <div class="requirement-item" id="reqUppercase">
+                        <i>❌</i> Pelo menos 1 letra maiúscula
+                    </div>
+                    <div class="requirement-item" id="reqSpecial">
+                        <i>❌</i> Pelo menos 1 caractere especial
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-cadastrar">Cadastrar</button>
+        </form>
+
+        <div id="message" class="message"></div>
+
+        <div class="usuarios-cadastrados">
+            <h3>Usuários Cadastrados:</h3>
+            <div id="listaUsuarios" class="lista-usuarios"></div>
+        </div>
+    </div>
+
+    <script>
+        let usuarios = [];
+
+        // Carregar usuários do localStorage
+        function carregarUsuarios() {
+            const stored = localStorage.getItem('usuarios');
+            if (stored) {
+                usuarios = JSON.parse(stored);
+                atualizarListaUsuarios();
+            }
+        }
+
+        // Salvar usuários no localStorage
+        function salvarUsuarios() {
+            localStorage.setItem('usuarios', JSON.stringify(usuarios));
+            atualizarListaUsuarios();
+        }
+
+        // Atualizar lista de usuários na tela
+        function atualizarListaUsuarios() {
+            const listaDiv = document.getElementById('listaUsuarios');
+            if (usuarios.length === 0) {
+                listaDiv.innerHTML = '<div style="color: #999; text-align: center;">Nenhum usuário cadastrado</div>';
+                return;
+            }
+            
+            listaDiv.innerHTML = usuarios.map(user => 
+                `<div class="usuario-item">
+                    <strong>${user.email}</strong>
+                </div>`
+            ).join('');
+        }
+
+        // Verificar força da senha
+        function verificarForcaSenha(senha) {
+            let forca = 0;
+            const temMinimo = senha.length >= 6;
+            const temMaiuscula = /[A-Z]/.test(senha);
+            const temEspecial = /[!@#$%^&*(),.?":{}|<>]/.test(senha);
+            
+            if (temMinimo) forca++;
+            if (temMaiuscula) forca++;
+            if (temEspecial) forca++;
+            
+            // Atualizar requisitos visuais
+            atualizarRequisito('reqLength', temMinimo);
+            atualizarRequisito('reqUppercase', temMaiuscula);
+            atualizarRequisito('reqSpecial', temEspecial);
+            
+            // Determinar força e cor
+            let forcaTexto = '';
+            let cor = '';
+            let largura = 0;
+            
+            if (forca === 0 || forca === 1) {
+                forcaTexto = 'Fraca';
+                cor = '#f44336';
+                largura = '33%';
+            } else if (forca === 2) {
+                forcaTexto = 'Moderada';
+                cor = '#ff9800';
+                largura = '66%';
+            } else if (forca === 3) {
+                forcaTexto = 'Forte';
+                cor = '#4caf50';
+                largura = '100%';
+            }
+            
+            document.getElementById('strengthFill').style.width = largura;
+            document.getElementById('strengthFill').style.backgroundColor = cor;
+            document.getElementById('strengthText').innerHTML = `Força da senha: <strong style="color: ${cor};">${forcaTexto}</strong>`;
+            
+            return { temMinimo, temMaiuscula, temEspecial, forca: forcaTexto };
+        }
+        
+        // Atualizar visual do requisito
+        function atualizarRequisito(id, isValid) {
+            const elemento = document.getElementById(id);
+            if (isValid) {
+                elemento.innerHTML = '<i>✅</i> ' + elemento.innerHTML.split(' ').slice(1).join(' ');
+                elemento.classList.add('valid');
+                elemento.classList.remove('invalid');
+            } else {
+                elemento.innerHTML = '<i>❌</i> ' + elemento.innerHTML.split(' ').slice(1).join(' ');
+                elemento.classList.add('invalid');
+                elemento.classList.remove('valid');
+            }
+        }
+        
+        // Validar email
+        function validarEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+        
+        // Verificar se email já existe
+        function emailExiste(email) {
+            return usuarios.some(user => user.email === email);
+        }
+        
+        // Mostrar mensagem
+        function mostrarMensagem(texto, tipo) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = texto;
+            messageDiv.className = `message ${tipo}`;
+            
+            setTimeout(() => {
+                messageDiv.className = 'message';
+            }, 3000);
+        }
+        
+        // Alternar visibilidade da senha
+        function togglePassword() {
+            const senhaInput = document.getElementById('senha');
+            const toggleBtn = document.querySelector('.toggle-password');
+            
+            if (senhaInput.type === 'password') {
+                senhaInput.type = 'text';
+                toggleBtn.textContent = '🙈';
+            } else {
+                senhaInput.type = 'password';
+                toggleBtn.textContent = '👁️';
+            }
+        }
+        
+        // Evento de input na senha
+        document.getElementById('senha').addEventListener('input', function(e) {
+            verificarForcaSenha(e.target.value);
+        });
+        
+        // Evento de submit do formulário
+        document.getElementById('cadastroForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value.trim();
+            const senha = document.getElementById('senha').value;
+            
+            // Validar email
+            if (!validarEmail(email)) {
+                mostrarMensagem('Por favor, insira um e-mail válido (exemplo@dominio.com)', 'error');
+                return;
+            }
+            
+            // Verificar se email já existe
+            if (emailExiste(email)) {
+                mostrarMensagem('Este e-mail já está cadastrado!', 'error');
+                return;
+            }
+            
+            // Validar senha
+            const { temMinimo, temMaiuscula, temEspecial, forca } = verificarForcaSenha(senha);
+            
+            if (!temMinimo) {
+                mostrarMensagem('A senha deve ter no mínimo 6 caracteres!', 'error');
+                return;
+            }
+            
+            if (!temMaiuscula) {
+                mostrarMensagem('A senha deve conter pelo menos uma letra maiúscula!', 'error');
+                return;
+            }
+            
+            if (!temEspecial) {
+                mostrarMensagem('A senha deve conter pelo menos um caractere especial!', 'error');
+                return;
+            }
+            
+            if (forca === 'Fraca') {
+                mostrarMensagem('Sua senha é muito fraca. Use os requisitos indicados para uma senha mais forte!', 'error');
+                return;
+            }
+            
+            // Cadastrar usuário
+            const novoUsuario = {
+                email: email,
+                senha: senha,
+                dataCadastro: new Date().toLocaleString()
+            };
+            
+            usuarios.push(novoUsuario);
+            salvarUsuarios();
+            
+            // Limpar formulário
+            document.getElementById('email').value = '';
+            document.getElementById('senha').value = '';
+            verificarForcaSenha('');
+            
+            mostrarMensagem(`✅ Cadastro realizado com sucesso! Bem-vindo(a), ${email}`, 'success');
+        });
+        
+        // Inicializar
+        carregarUsuarios();
+        
+        // Adicionar validação de email em tempo real
+        document.getElementById('email').addEventListener('input', function(e) {
+            if (validarEmail(e.target.value)) {
+                e.target.style.borderColor = '#4caf50';
+            } else {
+                e.target.style.borderColor = '#e0e0e0';
+            }
+        });
+    </script>
+</body>
+</html>
